@@ -1,60 +1,108 @@
-# Prop Lens — Forecasting & Model Validation
+# Prop Lens — Sports & Esports Analytics
 
-**Public portfolio companion (originally DFS Esports Analytics).**
+**Multi-sport forecasting, data collection, market comparison and model research.**
 
-A public, sanitized demonstration of the analytical research workflow behind
-Prop Lens, a sports and esports forecasting platform. The focus is reproducible
-model evaluation, data quality, and evidence-based iteration.
+Prop Lens is a private analytics platform that connects sports and esports
+data, statistical projections, market prices and prospective model evaluation.
+This repository is its public portfolio companion (formerly DFS Esports
+Analytics). The runnable demo uses fictional data; the production collectors,
+live data, model parameters and private research records are not published here.
 
-The production platform is maintained in a private repository. This companion
-project demonstrates the system design, evaluation methodology, and dashboard
-experience without publishing proprietary collectors, model parameters, or
-historical databases.
+## Sport and module coverage
 
-## What this demonstrates
+| Sport | Capability in the private platform | Current status |
+| --- | --- | --- |
+| NBA | Single-game projections for points, rebounds, assists and made threes; shared distributions across multiple market thresholds | Implemented; ongoing model validation |
+| NBA | Season-average Monte Carlo projections and scenario analysis | Research prototype; unvalidated |
+| Valorant | Match/map-scope projections for kills and first kills, historical player performance, projection tracking and settlement | Implemented; ongoing model validation |
+| NFL | Season production and usage forecasting | Planned; not implemented |
 
-- A reproducible evaluation pipeline for player-prop projections
-- Immutable prediction snapshots and post-match settlement concepts
-- Mean absolute error, directional bias, Brier score, and hit-rate reporting
-- Edge-bucket analysis that tests whether larger model disagreements perform better
-- A Streamlit dashboard built from sanitized synthetic data
-- Unit tests and continuous integration for the public evaluation layer
+The public demo illustrates **NBA and Valorant** data normalization and market
+comparison. It does not run the private forecasting models.
 
-## Research case study
+## Data collection and normalization
 
-The research workflow separates forecast accuracy, model improvement,
-hypothetical economics, and actual execution. Baseline and candidate forecasts
-are frozen before events and evaluated on matching cohorts after settlement.
+| Source / input | Data collected in the private platform |
+| --- | --- |
+| ESPN public feeds | NBA schedule, rosters, availability, current and prior-season player game logs, final statistics |
+| VLR | Valorant historical series, maps, player performance and results |
+| Kalshi and Polymarket Global | NBA market discovery, quote and fee information; order-book depth where available |
+| The Odds API | FanDuel and Novig NBA player-prop quotes, subject to credentials, plan and coverage |
+| PrizePicks and supported board inputs | Valorant active player-prop snapshots |
+| Historical datasets | NBA season research inputs |
 
-- [Research methodology](docs/RESEARCH_METHOD.md) — from hypothesis to prospective confirmation, including data leakage prevention and price-band evaluation.
-- [Synthetic model comparison](docs/SYNTHETIC_RESULTS.md) — reproducible example of comparing two model versions using the same 480 fictional markets, fee-adjusted hypothetical returns and uncertainty.
-- [Evaluation implementation](src/research_demo.py) and [tests](tests/test_research_demo.py) — executable standard-library example.
+Source availability varies; indicative quotes are distinguished from verified
+depth. Private API and collection access is not available in this public repository.
 
-The synthetic study does **not** demonstrate a profitable real-world model. In
-fact, the paired uncertainty interval includes zero, so it does not establish
-that the revised candidate improves forecast quality even in this constructed
-example.
+The pipeline normalizes event, player, statistic, scope, threshold, outcome, quote
+and timestamp into a common schema. Identity and timing checks prevent unrelated
+events or equivalent-looking but different prop definitions from being merged.
+Missing or stale information is reported instead of guessed.
 
-Reproduce the report:
-
-```bash
-python -m src.research_demo
-python -m unittest discover -s tests -p test_research_demo.py -v
+```mermaid
+flowchart TD
+    A[Schedules and historical results] --> C[Normalize and verify identity]
+    B[Market and line snapshots] --> C
+    C --> D[Sport-specific forecasting]
+    C --> E[Market pricing]
+    D --> F[Comparable outcomes and Edge Board]
+    E --> F
+    F --> G[Immutable pre-event forecast records]
+    G --> H[Post-event settlement]
+    H --> I[Accuracy and model evaluation]
+    I --> J[New hypothesis and prospective validation]
 ```
 
-## Why the evaluation matters
+## Edge Board — market comparison
 
-The goal of the project is not to manufacture impressive backtests. It is to
-test whether a model produces reliable forecasts and actionable decisions.
+The private Edge Board brings equivalent prop outcomes and their available
+venue quotes together. It compares model-estimated probabilities with quoted
+break-even probabilities, accounts for fees where known, exposes assumptions
+and availability, and preserves original forecast and quote timestamps.
 
-One previously documented development snapshot (separate from the synthetic example) contained 346 settled predictions and 172 graded
-signals. The model was nearly unbiased, but its 44.2% directional hit rate did
-not demonstrate a betting edge. The larger-edge buckets also failed to
-outperform consistently. That result informed the next research priorities:
-better matchup context, unique-market evaluation, calibration, and stricter
-separation between projection error and betting value.
+The portfolio explains three distinct concepts:
 
-## Demo dashboard
+| Measure | Meaning |
+| --- | --- |
+| Directional stat gap | Difference between the projection and market threshold, in the statistic's units |
+| Probability gap | Estimated selected-outcome probability minus fee-adjusted break-even probability |
+| Hypothetical net expected value | Expected payout less cost and fees, under explicit payout assumptions |
+
+For a fictional binary contract paying one unit on a win, the price plus fee is
+the break-even probability. A 61% illustrative probability and a 55¢ quote with
+a 2¢ fee imply a 4-percentage-point probability gap. This is a numerical
+demonstration, not a real signal or evidence of a profitable model.
+
+The public [Edge Board implementation](src/portfolio.py) normalizes 12 fictional
+source snapshots into six NBA and Valorant market identities, joins independent
+illustrative forecasts, and displays cross-source differences. It includes no
+network requests, automated wagering, sizing recommendations or private models.
+
+## Model improvement and validation
+
+Forecasts are frozen before events, settled against later results and scored
+on matching cohorts. Forecast quality, hypothetical net return and actual
+execution are measured separately. Positive estimated gaps do not establish
+realized profitability.
+
+- [Research methodology](docs/RESEARCH_METHOD.md) — hypothesis, chronological holdout, immutable records, prospective confirmation and uncertainty.
+- [Synthetic model comparison](docs/SYNTHETIC_RESULTS.md) — compare two model versions using the same 480 fictional resolved markets, fee-adjusted hypothetical returns and uncertainty.
+- [Evaluation implementation](src/research_demo.py) — reproducible standard-library example.
+
+One previously documented development snapshot contained 346 settled predictions
+and 172 graded signals. Despite nearly unbiased projections, the 44.2%
+directional hit rate did not establish a betting edge; larger absolute stat
+gaps did not consistently outperform. This informed subsequent research on
+matchup context, unique-market evaluation, calibration and the separation of
+forecast error from economic value.
+
+The synthetic model comparison likewise does not establish candidate
+superiority: its paired uncertainty interval includes zero. It validates the
+evaluation process, not the private models' profitability.
+
+## Run the public dashboard
+
+Install dependencies and launch from the repository root:
 
 ```bash
 python -m venv .venv
@@ -76,74 +124,52 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Run the tests:
+Explore the **Platform overview**, **Data collection**, **Edge Board**, **Model
+research** and **Demo data** tabs. All displayed quote, forecast and settled
+demo data are fictional.
+
+Run the reproducible research report and tests:
 
 ```bash
+python -m src.research_demo
 python -m pytest
 ```
 
-## System architecture
-
-```mermaid
-flowchart TD
-    A[Market snapshots] --> B[Normalization]
-    C[Historical match data] --> D[Feature pipeline]
-    B --> E[Projection engine]
-    D --> E
-    E --> F[Immutable predictions]
-    F --> G[Automated settlement]
-    G --> H[Evaluation and dashboard]
-```
-
-The private production implementation also includes source-specific collection,
-verified player identity resolution, cached map history, conservative match
-settlement, exception reports, and versioned prediction storage.
-
-## Repository contents
+## Repository layout
 
 ```text
 .
-├── app.py                         # Public Streamlit dashboard
+├── app.py                        # Public Streamlit multi-sport dashboard
 ├── src/
-│   ├── metrics.py                 # Reusable evaluation calculations
-│   └── research_demo.py           # Synthetic paired-version evaluation
+│   ├── portfolio.py              # Synthetic collection/normalization and edge comparison
+│   ├── metrics.py                # Legacy evaluation calculations
+│   └── research_demo.py          # Synthetic paired-model comparison
 ├── sample_data/
-│   └── demo_predictions.csv       # Synthetic demonstration data
+│   └── demo_predictions.csv      # Fictional settled Valorant observations
 ├── tests/
-│   ├── test_metrics.py            # Metric and edge-bucket tests
-│   └── test_research_demo.py      # Pairing and return-evaluation tests
+│   ├── test_portfolio.py         # Identity, timestamp, join and edge-math tests
+│   ├── test_metrics.py           # Metric and stat-gap tests
+│   └── test_research_demo.py     # Paired-model and return-evaluation tests
 ├── docs/
-│   ├── ARCHITECTURE.md            # Production-oriented design discussion
-│   ├── RESEARCH_METHOD.md         # Evaluation design and process
-│   └── SYNTHETIC_RESULTS.md       # Reproducible fictional example
-└── .github/workflows/tests.yml    # CI test workflow
+│   ├── ARCHITECTURE.md           # Multi-sport system design
+│   ├── RESEARCH_METHOD.md        # Model evaluation design and process
+│   └── SYNTHETIC_RESULTS.md      # Reproducible fictional example
+└── .github/workflows/tests.yml   # CI
 ```
+
+**Public demo technology:** Python, pandas, Streamlit, pytest, GitHub Actions.
+The private platform also uses Python and Node/JavaScript workflows, persistent
+database storage, provider-specific collectors and a hosted application.
 
 ## Public/private boundary
 
-This repository intentionally excludes:
+The repository intentionally excludes production collectors, account access,
+credentials, private endpoints and configuration, proprietary forecasting
+formulas, real market snapshots, player-history databases, and private
+settlement implementations. The original Valorant demonstration is retained;
+all newly generated public examples are synthetic.
 
-- Live sportsbook or fantasy-platform collectors
-- Credentials, endpoints requiring private access, and operational configuration
-- Proprietary projection formulas and tuned parameters
-- Player-history databases and real market snapshots
-- Full automated-settlement matching logic
-- Subscription, authentication, and payment infrastructure
-
-The included dataset is synthetic and is provided only to exercise the public
-dashboard and evaluation code.
-
-## Technology
-
-Python · pandas · Streamlit · pytest · GitHub Actions
-
-## Responsible use
-
-This project is an analytics and software-engineering demonstration. It does
-not provide betting recommendations or guarantee profitability. Any future
-commercial version would require validated pricing inputs, independent testing,
-monitoring, jurisdiction-aware controls, and clear responsible-gaming safeguards.
-
-## Copyright
+Prop Lens is a research and engineering project. Neither the described
+capabilities nor the public demo establishes a calibrated or profitable model.
 
 Copyright © 2026 Christopher Wong. All rights reserved. See [NOTICE.md](NOTICE.md).
