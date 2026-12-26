@@ -1,7 +1,10 @@
-# DFS Esports Analytics — Portfolio Demo
+# Prop Lens — Forecasting & Model Validation
 
-A public, sanitized demonstration of an esports prop analytics workflow built
-around Valorant player markets.
+**Public portfolio companion (originally DFS Esports Analytics).**
+
+A public, sanitized demonstration of the analytical research workflow behind
+Prop Lens, a sports and esports forecasting platform. The focus is reproducible
+model evaluation, data quality, and evidence-based iteration.
 
 The production platform is maintained in a private repository. This companion
 project demonstrates the system design, evaluation methodology, and dashboard
@@ -17,12 +20,34 @@ historical databases.
 - A Streamlit dashboard built from sanitized synthetic data
 - Unit tests and continuous integration for the public evaluation layer
 
+## Research case study
+
+The research workflow separates forecast accuracy, model improvement,
+hypothetical economics, and actual execution. Baseline and candidate forecasts
+are frozen before events and evaluated on matching cohorts after settlement.
+
+- [Research methodology](docs/RESEARCH_METHOD.md) — from hypothesis to prospective confirmation, including data leakage prevention and price-band evaluation.
+- [Synthetic model comparison](docs/SYNTHETIC_RESULTS.md) — reproducible example of comparing two model versions using the same 480 fictional markets, fee-adjusted hypothetical returns and uncertainty.
+- [Evaluation implementation](src/research_demo.py) and [tests](tests/test_research_demo.py) — executable standard-library example.
+
+The synthetic study does **not** demonstrate a profitable real-world model. In
+fact, the paired uncertainty interval includes zero, so it does not establish
+that the revised candidate improves forecast quality even in this constructed
+example.
+
+Reproduce the report:
+
+```bash
+python -m src.research_demo
+python -m unittest discover -s tests -p test_research_demo.py -v
+```
+
 ## Why the evaluation matters
 
 The goal of the project is not to manufacture impressive backtests. It is to
 test whether a model produces reliable forecasts and actionable decisions.
 
-One development snapshot contained 346 settled predictions and 172 graded
+One previously documented development snapshot (separate from the synthetic example) contained 346 settled predictions and 172 graded
 signals. The model was nearly unbiased, but its 44.2% directional hit rate did
 not demonstrate a betting edge. The larger-edge buckets also failed to
 outperform consistently. That result informed the next research priorities:
@@ -80,13 +105,17 @@ settlement, exception reports, and versioned prediction storage.
 .
 ├── app.py                         # Public Streamlit dashboard
 ├── src/
-│   └── metrics.py                 # Reusable evaluation calculations
+│   ├── metrics.py                 # Reusable evaluation calculations
+│   └── research_demo.py           # Synthetic paired-version evaluation
 ├── sample_data/
 │   └── demo_predictions.csv       # Synthetic demonstration data
 ├── tests/
-│   └── test_metrics.py            # Metric and edge-bucket tests
+│   ├── test_metrics.py            # Metric and edge-bucket tests
+│   └── test_research_demo.py      # Pairing and return-evaluation tests
 ├── docs/
-│   └── ARCHITECTURE.md            # Production-oriented design discussion
+│   ├── ARCHITECTURE.md            # Production-oriented design discussion
+│   ├── RESEARCH_METHOD.md         # Evaluation design and process
+│   └── SYNTHETIC_RESULTS.md       # Reproducible fictional example
 └── .github/workflows/tests.yml    # CI test workflow
 ```
 
