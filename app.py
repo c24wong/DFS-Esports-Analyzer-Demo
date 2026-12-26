@@ -18,8 +18,8 @@ def load_demo_data() -> pd.DataFrame:
 
 st.set_page_config(page_title="Prop Lens — Sports & Esports Analytics", page_icon="📊", layout="wide")
 st.title("Prop Lens — Sports & Esports Analytics")
-st.caption("Public portfolio | Fictional data only. No live providers, private model parameters or real wagers.")
-st.markdown("Multi-sport forecasting, data integration, market comparison and evidence-based model validation.")
+st.caption("Public portfolio · Fictional data only")
+st.markdown("Forecasting, data collection, market comparison and model research.")
 
 raw_quotes, forecasts = demo_inputs()
 edge = pd.DataFrame(build_edge_rows(raw_quotes, forecasts))
@@ -29,25 +29,25 @@ overview, collection, edge_board, research, data_tab = st.tabs(
 
 with overview:
     st.subheader("Sport and module coverage")
-    st.caption("The table describes the private platform; the public app demonstrates only sanitized workflows.")
+    st.caption("Private platform coverage; public examples are synthetic.")
     st.dataframe(pd.DataFrame(CAPABILITIES, columns=["Sport", "Module", "Coverage", "Status"]),
                  use_container_width=True, hide_index=True)
     a, b, c = st.columns(3)
     a.metric("Sports demonstrated", edge["sport"].nunique())
     b.metric("Fictional forecast markets", len(forecasts))
     c.metric("Fictional source quotes", len(edge))
-    st.info("NBA season research is a separate, unvalidated prototype. NFL season forecasting is planned, not implemented.")
+    st.info("NBA Season Lab is unvalidated. NFL forecasting is planned.")
     st.subheader("End-to-end workflow")
     st.markdown("**Collect → Normalize → Match identities → Forecast → Compare prices → Capture → Settle → Evaluate**")
-    st.markdown("Each stage preserves scope, timestamps and data provenance. Coverage gaps and ambiguous records are flagged rather than fabricated.")
+    st.markdown("Preserve scope, timestamps and sources; flag missing or ambiguous records.")
 
 with collection:
     st.subheader("Data sources and collection")
-    st.caption("Private platform integrations and inputs; availability and subscription access vary. No source is called by this demo.")
+    st.caption("Private integrations depend on provider access. This demo makes no live requests.")
     st.dataframe(pd.DataFrame(DATA_SOURCES, columns=["Sport", "Source", "Data", "Status"]),
                  use_container_width=True, hide_index=True)
     st.subheader("Normalization and matching example")
-    st.markdown("Fictional sources use different statistic labels. The sample maps them to canonical market identities before joining a separate forecast input.")
+    st.markdown("Normalize different source labels before matching quotes to forecasts.")
     sport = st.selectbox("Sport to inspect", ["NBA", "Valorant"], key="collection_sport")
     raw = pd.DataFrame([q for q in raw_quotes if q["sport"] == sport])
     canonical = pd.DataFrame([normalize_quote(q) for q in raw_quotes if q["sport"] == sport])
@@ -57,11 +57,11 @@ with collection:
     st.write("Normalized snapshots")
     st.dataframe(canonical[["source", "event_id", "player_id", "stat", "scope", "threshold", "side", "price", "fee"]],
                  use_container_width=True, hide_index=True)
-    st.caption("Different scopes, thresholds or sides never merge. Invalid timestamps, duplicate source quotes and unmatched forecasts are rejected in the public example.")
+    st.caption("Keep scopes, thresholds and sides distinct. Reject late, duplicate or unmatched records.")
 
 with edge_board:
     st.subheader("Edge Board — fictional market comparison")
-    st.markdown("The private platform compares an estimated outcome probability with a quote's fee-adjusted break-even probability. The demo uses a fixed one-unit payout with no pushes or liquidity assumptions.")
+    st.markdown("Compare model probability with fee-adjusted break-even. Fictional fixed-payout contracts; no pushes or liquidity assumptions.")
     sport = st.selectbox("Sport", ["NBA", "Valorant"], key="edge_sport")
     subset = edge[edge["sport"] == sport].copy()
     subset["Market"] = (subset["player"] + " | " + subset["stat"] + " | " +
@@ -84,12 +84,12 @@ with edge_board:
         use_container_width=True, hide_index=True)
     chart = display.set_index("Fictional source")[["Break-even", "Model probability"]]
     st.bar_chart(chart, y_label="Probability (0–1)")
-    st.caption("Stat gap is a difference in projected units; probability gap is model probability minus fee-inclusive break-even. A positive illustrative gap is not evidence of a profitable model.")
-    st.warning("Sample prices and probabilities are fictional. No real trade is recommended or placed.")
+    st.caption("Stat gap: projected units. Probability gap: estimated probability less break-even. Positive gaps do not prove profitability.")
+    st.warning("Fictional prices and probabilities; no real trades.")
 
 with research:
     st.subheader("Research and model improvement")
-    st.markdown("Freeze forecasts before events, settle against later outcomes, compare matched cohorts, and score all eligible forecasts independently of simulated or actual execution.")
+    st.markdown("Freeze forecasts, settle outcomes, compare matched models and score every eligible forecast.")
     st.markdown(report())
     st.divider()
     st.subheader("Legacy Valorant synthetic evaluation")
@@ -107,7 +107,7 @@ with research:
     buckets = edge_bucket_report(cohort)
     st.dataframe(buckets.style.format({"mae": "{:.2f}", "bias": "{:+.2f}", "hit_rate": "{:.1%}"}),
                  use_container_width=True, hide_index=True)
-    st.caption("Numeric error is evaluated separately for each statistic; Brier score measures squared probability error, not calibration alone.")
+    st.caption("MAE is statistic-specific. Brier measures squared probability error.")
 
 with data_tab:
     st.subheader("Fictional source snapshots")
