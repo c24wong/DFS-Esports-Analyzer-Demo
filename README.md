@@ -1,120 +1,88 @@
-# DFS Esports Analytics — Portfolio Demo
+# Prop Lens — Sports & Esports Analytics
 
-A public, sanitized demonstration of an esports prop analytics workflow built
-around Valorant player markets.
+A multi-sport analytics platform for collecting data, forecasting player performance, comparing market prices, and testing model improvements.
 
-The production platform is maintained in a private repository. This companion
-project demonstrates the system design, evaluation methodology, and dashboard
-experience without publishing proprietary collectors, model parameters, or
-historical databases.
+This is the public portfolio demo. It uses fictional data; live collectors, private models, credentials and research records remain private.
 
-## What this demonstrates
+## Sport coverage
 
-- A reproducible evaluation pipeline for player-prop projections
-- Immutable prediction snapshots and post-match settlement concepts
-- Mean absolute error, directional bias, Brier score, and hit-rate reporting
-- Edge-bucket analysis that tests whether larger model disagreements perform better
-- A Streamlit dashboard built from sanitized synthetic data
-- Unit tests and continuous integration for the public evaluation layer
+| Sport | Capabilities | Status |
+| --- | --- | --- |
+| NBA | Game-level points, rebounds, assists and made threes | Implemented privately |
+| NBA | Season-long Monte Carlo forecasts | Research prototype |
+| Valorant | Kills, first kills, map and series projections | Implemented privately |
+| NFL | Season production and usage forecasts | Planned |
 
-## Why the evaluation matters
+## Data collection
 
-The goal of the project is not to manufacture impressive backtests. It is to
-test whether a model produces reliable forecasts and actionable decisions.
+| Source | Data |
+| --- | --- |
+| ESPN | NBA schedules, rosters, player histories and results |
+| VLR | Valorant match, map and player histories |
+| Kalshi / Polymarket Global | NBA markets, prices, fees and available depth |
+| The Odds API | Supported FanDuel and Novig quotes |
+| PrizePicks / board inputs | Valorant player-prop snapshots |
 
-One development snapshot contained 346 settled predictions and 172 graded
-signals. The model was nearly unbiased, but its 44.2% directional hit rate did
-not demonstrate a betting edge. The larger-edge buckets also failed to
-outperform consistently. That result informed the next research priorities:
-better matchup context, unique-market evaluation, calibration, and stricter
-separation between projection error and betting value.
+Private integrations depend on provider availability and access. The demo shows how source snapshots are normalized, matched to forecasts, and validated without calling live APIs.
 
-## Demo dashboard
-
-```bash
-python -m venv .venv
-```
-
-Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
-
-macOS/Linux:
-
-```bash
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
-
-Run the tests:
-
-```bash
-python -m pytest
-```
-
-## System architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    A[Market snapshots] --> B[Normalization]
-    C[Historical match data] --> D[Feature pipeline]
-    B --> E[Projection engine]
-    D --> E
-    E --> F[Immutable predictions]
-    F --> G[Automated settlement]
-    G --> H[Evaluation and dashboard]
+    A[Schedules and historical results] --> C[Normalize and verify identity]
+    B[Market and line snapshots] --> C
+    C --> D[Sport-specific forecasting]
+    C --> E[Market pricing]
+    D --> F[Comparable outcomes and Edge Board]
+    E --> F
+    F --> G[Immutable pre-event forecast records]
+    G --> H[Post-event settlement]
+    H --> I[Accuracy and model evaluation]
+    I --> J[New hypothesis and prospective validation]
 ```
 
-The private production implementation also includes source-specific collection,
-verified player identity resolution, cached map history, conservative match
-settlement, exception reports, and versioned prediction storage.
+[System design and data pipeline](docs/ARCHITECTURE.md)
 
-## Repository contents
+## Edge Board
 
-```text
-.
-├── app.py                         # Public Streamlit dashboard
-├── src/
-│   └── metrics.py                 # Reusable evaluation calculations
-├── sample_data/
-│   └── demo_predictions.csv       # Synthetic demonstration data
-├── tests/
-│   └── test_metrics.py            # Metric and edge-bucket tests
-├── docs/
-│   └── ARCHITECTURE.md            # Production-oriented design discussion
-└── .github/workflows/tests.yml    # CI test workflow
+Compare estimated outcome probabilities with market break-even probabilities across sources.
+
+- **Stat gap:** projection versus threshold in the statistic's units.
+- **Probability gap:** estimated outcome probability minus fee-adjusted break-even.
+- **Expected value:** hypothetical expected payout minus cost and fees.
+
+The interactive demo includes six fictional NBA and Valorant markets and twelve quotes. It illustrates transparent comparison, not real trading opportunities.
+
+## Model research
+
+Freeze pre-event forecasts, settle against results, and compare matched model versions on the same outcomes. Track accuracy, calibration, price-band performance and uncertainty separately from actual returns.
+
+- [Research methodology](docs/RESEARCH_METHOD.md)
+- [Synthetic 480-market model comparison](docs/SYNTHETIC_RESULTS.md)
+- [Reproducible evaluation code](src/research_demo.py)
+
+An earlier documented study graded 172 signals from 346 settled forecasts; its 44.2% directional hit rate did not establish a profitable edge. The synthetic comparison also does not establish candidate superiority. Neither sample proves real-world profitability.
+
+## Run the demo
+
+From the repository root, create and activate a Python virtual environment, then run:
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
 ```
 
-## Public/private boundary
+The dashboard includes **Platform Overview**, **Data Collection**, **Edge Board**, **Model Research** and **Demo Data**.
 
-This repository intentionally excludes:
+```bash
+python -m src.research_demo
+python -m pytest
+```
 
-- Live sportsbook or fantasy-platform collectors
-- Credentials, endpoints requiring private access, and operational configuration
-- Proprietary projection formulas and tuned parameters
-- Player-history databases and real market snapshots
-- Full automated-settlement matching logic
-- Subscription, authentication, and payment infrastructure
+**Public stack:** Python, pandas, Streamlit, pytest, GitHub Actions.
 
-The included dataset is synthetic and is provided only to exercise the public
-dashboard and evaluation code.
+**Private platform:** Python, Node/JavaScript, provider integrations, persistent storage and a hosted application.
 
-## Technology
-
-Python · pandas · Streamlit · pytest · GitHub Actions
-
-## Responsible use
-
-This project is an analytics and software-engineering demonstration. It does
-not provide betting recommendations or guarantee profitability. Any future
-commercial version would require validated pricing inputs, independent testing,
-monitoring, jurisdiction-aware controls, and clear responsible-gaming safeguards.
-
-## Copyright
+All public demo data is fictional. NBA season forecasts are unvalidated, NFL is roadmap-only, and private probabilities are not established fair probabilities. No automated wagering or actual performance claims.
 
 Copyright © 2026 Christopher Wong. All rights reserved. See [NOTICE.md](NOTICE.md).
